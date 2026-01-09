@@ -9,9 +9,16 @@ public class DormantBatchConfiguration {
 
     @Bean
     public Job dormantBatchJob(
-            DormantBatchTasklet dormantBatchTasklet,
+            DormantBatchItemReader dormantBatchItemReader,
+            DormantBatchItemProcessor dormantBatchItemProcessor,
+            DormantBatchItemWriter dormantBatchItemWriter,
             DormantBatchJobExecutionListener dormantBatchJobExecutionListener
     ) {
-        return new Job(dormantBatchTasklet, dormantBatchJobExecutionListener);
+        return Job.builder()
+                .itemReader(dormantBatchItemReader)
+                .itemProcessor(dormantBatchItemProcessor)
+                .itemWriter(dormantBatchItemWriter)
+                .jobExecutionListener(dormantBatchJobExecutionListener)
+                .build();
     }
 }
