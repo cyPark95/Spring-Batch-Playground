@@ -24,7 +24,7 @@ class DormantBatchJobTest {
     private CustomerRepository customerRepository;
 
     @Autowired
-    private DormantBatchJob dormantBatchJob;
+    private Job dormantBatchJob;
 
     @BeforeEach
     void setup() {
@@ -89,7 +89,15 @@ class DormantBatchJobTest {
     @DisplayName("배치가 실패하면 Batch 상태는 FAILED를 반환한다.")
     void should_ReturnFailedStatus_When_BatchFailed() {
         // given
-        DormantBatchJob failedBatchJob = new DormantBatchJob(null, null);
+        Job failedBatchJob = new Job(null, new JobExecutionListener() {
+            @Override
+            public void beforeJob(JobExecution jobExecution) {
+            }
+
+            @Override
+            public void afterJob(JobExecution jobExecution) {
+            }
+        });
 
         // when
         JobExecution result = failedBatchJob.execute();
