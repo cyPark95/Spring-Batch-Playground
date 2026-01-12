@@ -4,9 +4,9 @@ import lombok.Builder;
 
 public class TaskLetJob extends AbstractJob {
 
-    private final TaskLet taskLet;
+    private final Tasklet taskLet;
 
-    public TaskLetJob(TaskLet taskLet, JobExecutionListener jobExecutionListener) {
+    public TaskLetJob(Tasklet taskLet, JobExecutionListener jobExecutionListener) {
         super(jobExecutionListener);
         this.taskLet = taskLet;
     }
@@ -14,7 +14,7 @@ public class TaskLetJob extends AbstractJob {
     @Builder
     public TaskLetJob(ItemReader<?> itemReader, ItemProcessor<?, ?> itemProcessor, ItemWriter<?> itemWriter, JobExecutionListener jobExecutionListener) {
         super(jobExecutionListener);
-        this.taskLet = new SimpleTaskLet(itemReader, itemProcessor, itemWriter);
+        this.taskLet = new SimpleTasklet(itemReader, itemProcessor, itemWriter);
     }
 
     @Override

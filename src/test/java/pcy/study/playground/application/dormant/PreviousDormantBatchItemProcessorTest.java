@@ -24,7 +24,7 @@ class PreviousDormantBatchItemProcessorTest {
     void should_ReturnCustomer_When_LoginDateIsOneWeekBeforeDormant() {
         // given
         Customer customer = new Customer("pcy", "pcy@study.com");
-        LocalDateTime loginAt = LocalDateTime.now().minusDays(Customer.YEAR_IN_DAYS - 7);
+        LocalDateTime loginAt = LocalDateTime.now().minusDays(Customer.DORMANT_THRESHOLD_DAYS - Customer.DORMANT_NOTIFICATION_DAYS);
         ReflectionTestUtils.setField(customer, "loginAt", loginAt);
 
         // when

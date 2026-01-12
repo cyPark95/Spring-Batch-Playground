@@ -4,15 +4,15 @@ import lombok.Builder;
 
 public class Step {
 
-    private final TaskLet taskLet;
+    private final Tasklet taskLet;
 
-    public Step(TaskLet taskLet) {
+    public Step(Tasklet taskLet) {
         this.taskLet = taskLet;
     }
 
     @Builder
     public Step(ItemReader<?> itemReader, ItemProcessor<?, ?> itemProcessor, ItemWriter<?> itemWriter) {
-        this.taskLet = new SimpleTaskLet(itemReader, itemProcessor, itemWriter);
+        this.taskLet = new SimpleTasklet(itemReader, itemProcessor, itemWriter);
     }
 
     public void execute() {

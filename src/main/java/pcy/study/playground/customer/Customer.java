@@ -17,8 +17,8 @@ import java.time.LocalDateTime;
 @ToString
 public class Customer {
 
-    public static final int YEAR_IN_DAYS = 365;
-    public static final int WEEK_IN_DAYS = 7;
+    public static final int DORMANT_THRESHOLD_DAYS = 365;
+    public static final int DORMANT_NOTIFICATION_DAYS = 7;
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -42,14 +42,16 @@ public class Customer {
         this.status = Status.NORMAL;
     }
 
-    public boolean isDormant() {
-        return LocalDate.now().minusDays(YEAR_IN_DAYS).isAfter(this.loginAt.toLocalDate());
+    public boolean isDormant(LocalDate referenceDate) {
+        return referenceDate
+                .minusDays(DORMANT_THRESHOLD_DAYS)
+                .isAfter(this.loginAt.toLocalDate());
     }
 
-    public boolean isDormantTargetBeforeWeek() {
-        return LocalDate.now()
-                .minusDays(YEAR_IN_DAYS)
-                .plusDays(WEEK_IN_DAYS)
+    public boolean isComingDormantInAWeek(LocalDate referenceDate) {
+        return referenceDate
+                .minusDays(DORMANT_THRESHOLD_DAYS)
+                .plusDays(DORMANT_NOTIFICATION_DAYS)
                 .isEqual(this.loginAt.toLocalDate());
     }
 

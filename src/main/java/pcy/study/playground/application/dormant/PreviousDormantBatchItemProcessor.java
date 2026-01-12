@@ -4,12 +4,14 @@ import org.springframework.stereotype.Component;
 import pcy.study.playground.batch.ItemProcessor;
 import pcy.study.playground.customer.Customer;
 
+import java.time.LocalDate;
+
 @Component
 public class PreviousDormantBatchItemProcessor implements ItemProcessor<Customer, Customer> {
 
     @Override
     public Customer process(Customer customer) {
-        if (customer.isDormantTargetBeforeWeek()) {
+        if (customer.isComingDormantInAWeek(LocalDate.now())) {
             return customer;
         }
 

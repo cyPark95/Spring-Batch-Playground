@@ -17,11 +17,12 @@ import java.util.stream.LongStream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.verify;
 
 @SpringBootTest
 class DormantBatchJobTest {
 
-    private static final long DORMANT_CRITERIA_DAYS = Customer.YEAR_IN_DAYS + 1;
+    private static final long DORMANT_CRITERIA_DAYS = Customer.DORMANT_THRESHOLD_DAYS + 1;
 
     @Autowired
     private CustomerRepository customerRepository;
@@ -49,10 +50,7 @@ class DormantBatchJobTest {
         // then
         assertThat(result.getStatus()).isEqualTo(BatchStatus.COMPLETED);
 
-        long dormantCount = customerRepository.findAll().stream()
-                .filter(it -> it.getStatus() == Customer.Status.DORMANT)
-                .count();
-
+        int dormantCount = customerRepository.countCustomerByStatus(Customer.Status.DORMANT);
         assertThat(dormantCount).isEqualTo(3);
     }
 
@@ -68,10 +66,7 @@ class DormantBatchJobTest {
         // then
         assertThat(result.getStatus()).isEqualTo(BatchStatus.COMPLETED);
 
-        long dormantCount = customerRepository.findAll().stream()
-                .filter(it -> it.getStatus() == Customer.Status.DORMANT)
-                .count();
-
+        int dormantCount = customerRepository.countCustomerByStatus(Customer.Status.DORMANT);
         assertThat(dormantCount).isEqualTo(10);
     }
 
@@ -84,10 +79,7 @@ class DormantBatchJobTest {
         // then
         assertThat(result.getStatus()).isEqualTo(BatchStatus.COMPLETED);
 
-        long dormantCount = customerRepository.findAll().stream()
-                .filter(it -> it.getStatus() == Customer.Status.DORMANT)
-                .count();
-
+        int dormantCount = customerRepository.countCustomerByStatus(Customer.Status.DORMANT);
         assertThat(dormantCount).isEqualTo(0);
     }
 
@@ -116,13 +108,13 @@ class DormantBatchJobTest {
     @DisplayName("마지막 로그인 날짜가 휴면 전환 7일 전인 고객에게 안내 이메일을 발송한다.")
     void should_SendEmail_When_CustomerIsDormantTargetBeforeWeek() {
         // given
-        saveCustomer((long) (Customer.YEAR_IN_DAYS - Customer.WEEK_IN_DAYS));
+        saveCustomer((long) (Customer.DORMANT_THRESHOLD_DAYS - Customer.DORMANT_NOTIFICATION_DAYS));
 
         // when
         dormantBatchJob.execute();
 
         // then
-        org.mockito.Mockito.verify(emailProvider, org.mockito.Mockito.atLeastOnce()).send(anyString(), anyString(), anyString());
+        verify(emailProvider, org.mockito.Mockito.atLeastOnce()).send(anyString(), anyString(), anyString());
     }
 
     private void saveCustomer(Long loginMinusDays) {
