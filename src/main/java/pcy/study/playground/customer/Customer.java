@@ -18,6 +18,7 @@ import java.time.LocalDateTime;
 public class Customer {
 
     public static final int YEAR_IN_DAYS = 365;
+    public static final int WEEK_IN_DAYS = 7;
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -43,6 +44,13 @@ public class Customer {
 
     public boolean isDormant() {
         return LocalDate.now().minusDays(YEAR_IN_DAYS).isAfter(this.loginAt.toLocalDate());
+    }
+
+    public boolean isDormantTargetBeforeWeek() {
+        return LocalDate.now()
+                .minusDays(YEAR_IN_DAYS)
+                .plusDays(WEEK_IN_DAYS)
+                .isEqual(this.loginAt.toLocalDate());
     }
 
     public void changeDormant() {

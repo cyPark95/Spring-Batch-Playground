@@ -1,4 +1,4 @@
-package pcy.study.playground.application;
+package pcy.study.playground.application.dormant;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -11,7 +11,7 @@ import pcy.study.playground.customer.CustomerRepository;
 
 @Component
 @RequiredArgsConstructor
-public class DormantBatchItemReader implements ItemReader<Customer> {
+public class AllCustomerItemReader implements ItemReader<Customer> {
 
     private final CustomerRepository customerRepository;
 

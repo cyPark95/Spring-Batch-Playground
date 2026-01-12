@@ -1,4 +1,4 @@
-package pcy.study.playground.application;
+package pcy.study.playground.application.dormant;
 
 import org.springframework.stereotype.Component;
 import pcy.study.playground.batch.ItemProcessor;

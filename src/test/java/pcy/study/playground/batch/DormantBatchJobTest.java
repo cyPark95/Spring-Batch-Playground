@@ -5,15 +5,18 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.util.ReflectionTestUtils;
 import pcy.study.playground.customer.Customer;
 import pcy.study.playground.customer.CustomerRepository;
+import pcy.study.playground.email.EmailProvider;
 
 import java.time.LocalDateTime;
 import java.util.UUID;
 import java.util.stream.LongStream;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.anyString;
 
 @SpringBootTest
 class DormantBatchJobTest {
@@ -25,6 +28,9 @@ class DormantBatchJobTest {
 
     @Autowired
     private Job dormantBatchJob;
+
+    @MockitoBean
+    private EmailProvider emailProvider;
 
     @BeforeEach
     void setup() {
@@ -89,7 +95,7 @@ class DormantBatchJobTest {
     @DisplayName("배치가 실패하면 Batch 상태는 FAILED를 반환한다.")
     void should_ReturnFailedStatus_When_BatchFailed() {
         // given
-        Job failedBatchJob = new Job(null, new JobExecutionListener() {
+        Job failedBatchJob = new TaskLetJob(null, new JobExecutionListener() {
             @Override
             public void beforeJob(JobExecution jobExecution) {
             }
@@ -104,6 +110,19 @@ class DormantBatchJobTest {
 
         // then
         assertThat(result.getStatus()).isEqualTo(BatchStatus.FAILED);
+    }
+
+    @Test
+    @DisplayName("마지막 로그인 날짜가 휴면 전환 7일 전인 고객에게 안내 이메일을 발송한다.")
+    void should_SendEmail_When_CustomerIsDormantTargetBeforeWeek() {
+        // given
+        saveCustomer((long) (Customer.YEAR_IN_DAYS - Customer.WEEK_IN_DAYS));
+
+        // when
+        dormantBatchJob.execute();
+
+        // then
+        org.mockito.Mockito.verify(emailProvider, org.mockito.Mockito.atLeastOnce()).send(anyString(), anyString(), anyString());
     }
 
     private void saveCustomer(Long loginMinusDays) {

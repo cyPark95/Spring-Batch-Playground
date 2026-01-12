@@ -1,4 +1,4 @@
-package pcy.study.playground.application;
+package pcy.study.playground.application.dormant;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
