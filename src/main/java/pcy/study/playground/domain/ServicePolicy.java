@@ -3,6 +3,8 @@ package pcy.study.playground.domain;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
+import java.util.Arrays;
+
 @Getter
 @RequiredArgsConstructor
 public enum ServicePolicy {
@@ -38,4 +40,18 @@ public enum ServicePolicy {
     private final Long id;
     private final String url;
     private final Integer fee;
+
+    public static ServicePolicy findByUrl(String url) {
+        return Arrays.stream(values())
+                .filter(it -> it.url.equals(url))
+                .findFirst()
+                .orElseThrow();
+    }
+
+    public static ServicePolicy findById(Long id) {
+        return Arrays.stream(values())
+                .filter(it -> it.id.equals(id))
+                .findFirst()
+                .orElseThrow();
+    }
 }
