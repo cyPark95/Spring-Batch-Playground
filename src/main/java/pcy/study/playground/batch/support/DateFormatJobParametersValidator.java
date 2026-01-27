@@ -7,7 +7,6 @@ import org.springframework.lang.Nullable;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
-import java.time.format.DateTimeParseException;
 
 public class DateFormatJobParametersValidator implements JobParametersValidator {
 
@@ -24,7 +23,7 @@ public class DateFormatJobParametersValidator implements JobParametersValidator 
             try {
                 String parameter = parameters.getString(name);
                 LocalDate.parse(parameter, dateTimeFormatter);
-            } catch (DateTimeParseException e) {
+            } catch (Exception e) {
                 throw new JobParametersInvalidException("yyyyMMdd 형식만 지원합니다.");
             }
         }
